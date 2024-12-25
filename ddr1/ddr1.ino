@@ -10,7 +10,12 @@
 #define NUM_LEDS 150
 #define DATA_PIN 4
 CRGB leds[NUM_LEDS];
-bool buttonValues[9];
+
+int lastButtonValues[9];
+int buttonValues[9];
+long buttonDebounceTimes[9];
+const int debounce_delay = 50; // miliseconds a button has to be pressed to be registered
+
 void setup()
 {
   for(int i = 13; i > 4; i--)
@@ -109,20 +114,24 @@ void loop()
     bool pinValue = digitalRead(pinNum) == LOW;
     int buttonNum = convertToButton(pinNum);
 
-    // check if we have just pressed this button
-    if (pinValue != buttonValues[buttonNum]) {
-      Serial.write('0' + buttonNum);
-      buttonValues[buttonNum] = pinValue;
+    buttonValues[buttonNum] += pinValue ? 1 : -1;
+    
+      
+    if ( lastButtonValues[buttonNum] != pinValue) {
+      buttonDebounceTimes[buttonNum] = millis(); // reset the debounce timer
+      lastButtonValues[buttonNum] = pinValue;
+    }
 
+    // if the button has been stable for a while, update the button state
+    if ((millis() - buttonDebounceTimes[buttonNum]) > debounce_delay && buttonValues[buttonNum] != pinValue) {
       if (pinValue) {
         handleButtonPress(buttonNum);
       }else{
         handleButtonRelease(buttonNum);
       }
     }
-
+   
   }
-  
 
   FastLED.show();
 }
