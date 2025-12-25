@@ -1,7 +1,7 @@
 
 // https://docs.arduino.cc/language-reference/en/functions/usb/Keyboard/
 // https://docs.arduino.cc/libraries/keyboard/
-#include <Keyboard.h>
+#include <Keyboard.h> // V1.0.6
 
 // https://docs.arduino.cc/libraries/fastled/
 #include <FastLED.h> // V3.9.7
@@ -14,7 +14,7 @@ CRGB leds[NUM_LEDS];
 int lastButtonValues[9];
 int buttonValues[9];
 long buttonDebounceTimes[9];
-const int debounce_delay = 50; // miliseconds a button has to be pressed to be registered
+const int debounce_delay = 10; // miliseconds a button has to be pressed to be registered
 
 void setup()
 {
